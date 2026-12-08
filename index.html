@@ -52,7 +52,7 @@
     .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; word-break: break-word; font-weight: 500; }
     .success { color: #16a34a; font-weight: 600; }
   </style>
-  <!-- Firebase Compat SDKs (reliable direct script tags) -->
+  <!-- Full Firebase Compat SDK URLs -->
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
 </head>
@@ -68,7 +68,7 @@
       </div>
       <div id="recaptcha-container"></div>
       <div id="phone-error" class="msg"></div>
-      <button type="button" id="send-btn" onclick="handleSendOTP()">Verify</button>
+      <button type="button" id="send-btn" onclick="handleSendOTP()">Send Real OTP</button>
     </div>
 
     <div id="otp-step" class="hidden">
@@ -94,7 +94,6 @@
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
     });
 
-    // 1. Initialize Firebase with your exact console config
     const firebaseConfig = {
       apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
       authDomain: "https://firebaseapp.com",
@@ -107,14 +106,16 @@
 
     try {
       if (typeof firebase === "undefined") {
-        throw new Error("Firebase SDK failed to load from gstatic.com. Check your internet connection.");
+        throw new Error("Firebase SDK failed to load. Check network or ad-blocker.");
       }
       firebase.initializeApp(firebaseConfig);
 
       window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
         size: "normal"
       });
-      window.recaptchaVerifier.render();
+      window.recaptchaVerifier.render().then((widgetId) => {
+        window.recaptchaWidgetId = widgetId;
+      });
     } catch (initErr) {
       errBox.textContent = "Startup Error: " + initErr.message;
     }
