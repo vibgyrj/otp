@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real-Time SMS OTP Login</title>
+  <title>Phone OTP & Google Login</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f3f4f6; margin: 0; }
@@ -48,6 +48,31 @@
     }
     button { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
     button:disabled { background: #93c5fd; cursor: not-allowed; }
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 18px 0;
+      color: #6b7280;
+      font-size: 13px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .divider span { padding: 0 10px; }
+    .google-btn {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .google-btn:hover { background: #f9fafb; }
+    .logout-btn { background: #4b5563; margin-top: 12px; }
     .hidden { display: none; }
     .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; word-break: break-word; font-weight: 500; }
     .success { color: #16a34a; font-weight: 600; }
@@ -56,18 +81,32 @@
 <body>
 
   <div class="card">
-    <div id="phone-step">
-      <h2>Sign in with Phone</h2>
-      <p>Enter your 10-digit Indian mobile number.</p>
+    <!-- Step 1: Phone (+91) or Google Sign-In -->
+    <div id="login-step">
+      <h2>Sign in</h2>
+      <p>Enter your 10-digit Indian mobile number or use Google.</p>
       <div class="phone-row">
         <span class="prefix">+91</span>
         <input type="tel" id="phone-number" inputmode="numeric" maxlength="10" placeholder="9876543210" />
       </div>
       <div id="recaptcha-container"></div>
-      <div id="phone-error" class="msg"></div>
-      <button type="button" id="send-btn" onclick="handleSendOTP()">Send Real OTP</button>
+      <div id="login-error" class="msg"></div>
+      <button type="button" id="send-btn" onclick="handleSendOTP()">Send SMS-OTP</button>
+
+      <div class="divider"><span>OR</span></div>
+
+      <button type="button" class="google-btn" id="google-btn" onclick="handleGoogleLogin()">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </button>
     </div>
 
+    <!-- Step 2: Verify SMS Code -->
     <div id="otp-step" class="hidden">
       <h2>Enter SMS Code</h2>
       <p>Type the 6-digit code sent to <strong id="target-phone"></strong>.</p>
@@ -76,14 +115,16 @@
       <button type="button" id="verify-btn" onclick="handleVerifyOTP()">Verify OTP</button>
     </div>
 
+    <!-- Step 3: Verified -->
     <div id="done-step" class="hidden">
       <h2>Verified!</h2>
       <p class="success">Signed in as <span id="verified-user"></span></p>
+      <button type="button" class="logout-btn" onclick="handleLogout()">Sign Out</button>
     </div>
   </div>
 
   <script>
-    const errBox = document.getElementById("phone-error");
+    const errBox = document.getElementById("login-error");
     const phoneInput = document.getElementById("phone-number");
     let confirmationResult = null;
 
@@ -91,7 +132,6 @@
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
     });
 
-    // Helper to load external scripts cleanly without URL truncation
     function loadScript(src) {
       return new Promise((resolve, reject) => {
         const s = document.createElement("script");
@@ -131,6 +171,7 @@
 
     initFirebase();
 
+    // Option A: Phone OTP Login (+91)
     async function handleSendOTP() {
       const digits = phoneInput.value.trim();
       const btn = document.getElementById("send-btn");
@@ -148,12 +189,12 @@
         btn.textContent = "Sending...";
         confirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, window.recaptchaVerifier);
         document.getElementById("target-phone").textContent = fullPhone;
-        document.getElementById("phone-step").classList.add("hidden");
+        document.getElementById("login-step").classList.add("hidden");
         document.getElementById("otp-step").classList.remove("hidden");
       } catch (err) {
         errBox.textContent = (err.code ? err.code + ": " : "") + err.message;
         btn.disabled = false;
-        btn.textContent = "Send Real OTP";
+        btn.textContent = "Send SMS OTP";
         if (window.grecaptcha && window.recaptchaWidgetId !== undefined) {
           grecaptcha.reset(window.recaptchaWidgetId);
         }
@@ -172,12 +213,34 @@
 
       try {
         const result = await confirmationResult.confirm(code);
-        document.getElementById("verified-user").textContent = result.user.phoneNumber;
-        document.getElementById("otp-step").classList.add("hidden");
-        document.getElementById("done-step").classList.remove("hidden");
+        showLoggedIn(result.user.phoneNumber);
       } catch (err) {
         otpErr.textContent = (err.code ? err.code + ": " : "") + err.message;
       }
+    }
+
+    // Option B: Google Email Sign-In (Free, no billing required)
+    async function handleGoogleLogin() {
+      errBox.textContent = "";
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const result = await firebase.auth().signInWithPopup(provider);
+        showLoggedIn(result.user.email);
+      } catch (err) {
+        errBox.textContent = (err.code ? err.code + ": " : "") + err.message;
+      }
+    }
+
+    function showLoggedIn(identity) {
+      document.getElementById("verified-user").textContent = identity;
+      document.getElementById("login-step").classList.add("hidden");
+      document.getElementById("otp-step").classList.add("hidden");
+      document.getElementById("done-step").classList.remove("hidden");
+    }
+
+    async function handleLogout() {
+      await firebase.auth().signOut();
+      location.reload();
     }
   </script>
 </body>
