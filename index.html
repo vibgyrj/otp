@@ -48,14 +48,13 @@
     button { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
     button:disabled { background: #93c5fd; cursor: not-allowed; }
     .hidden { display: none; }
-    .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; }
+    .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; word-break: break-word; }
     .success { color: #16a34a; font-weight: 600; }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <!-- Step 1: 10-Digit Mobile Number (+91 locked) -->
     <div id="phone-step">
       <h2>Sign in with Phone</h2>
       <p>Enter your 10-digit Indian mobile number.</p>
@@ -65,19 +64,17 @@
       </div>
       <div id="phone-error" class="msg"></div>
       <div id="recaptcha-container"></div>
-      <button id="send-btn">Send Real OTP</button>
+      <button type="button" id="send-btn">Send Real OTP</button>
     </div>
 
-    <!-- Step 2: Verify Code -->
     <div id="otp-step" class="hidden">
       <h2>Enter SMS Code</h2>
       <p>Type the 6-digit code sent to <strong id="target-phone"></strong>.</p>
       <input type="text" id="otp-code" class="otp-box" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
       <div id="otp-error" class="msg"></div>
-      <button id="verify-btn">Verify OTP</button>
+      <button type="button" id="verify-btn">Verify OTP</button>
     </div>
 
-    <!-- Step 3: Verified -->
     <div id="done-step" class="hidden">
       <h2>Verified!</h2>
       <p class="success">Signed in as <span id="verified-user"></span></p>
@@ -88,72 +85,76 @@
     import { initializeApp } from "https://gstatic.com";
     import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
-      authDomain: "https://firebaseapp.com",
-      projectId: "sts-git",
-      storageBucket: "sts-git.firebasestorage.app",
-      messagingSenderId: "786606023414",
-      appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
-      measurementId: "G-NM87CHN2LM"
-    };
+    const errBox = document.getElementById("phone-error");
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
+        authDomain: "https://firebaseapp.com",
+        projectId: "sts-git",
+        storageBucket: "sts-git.firebasestorage.app",
+        messagingSenderId: "786606023414",
+        appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
+        measurementId: "G-NM87CHN2LM"
+      };
 
-    window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-      size: "invisible"
-    });
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
 
-    const phoneInput = document.getElementById("phone-number");
-    // Allow digits only
-    phoneInput.addEventListener("input", () => {
-      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
-    });
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "invisible"
+      });
 
-    let confirmationResult = null;
+      const phoneInput = document.getElementById("phone-number");
+      phoneInput.addEventListener("input", () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+      });
 
-    document.getElementById("send-btn").addEventListener("click", async () => {
-      const digits = phoneInput.value.trim();
-      const errBox = document.getElementById("phone-error");
-      const btn = document.getElementById("send-btn");
-      errBox.textContent = "";
+      let confirmationResult = null;
 
-      if (digits.length !== 10) {
-        errBox.textContent = "Please enter a valid 10-digit mobile number.";
-        return;
-      }
+      document.getElementById("send-btn").addEventListener("click", async () => {
+        const digits = phoneInput.value.trim();
+        const btn = document.getElementById("send-btn");
+        errBox.textContent = "";
 
-      const fullPhone = "+91" + digits;
+        if (digits.length !== 10) {
+          errBox.textContent = "Please enter a valid 10-digit mobile number.";
+          return;
+        }
 
-      try {
-        btn.disabled = true;
-        btn.textContent = "Sending...";
-        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, window.recaptchaVerifier);
-        document.getElementById("target-phone").textContent = fullPhone;
-        document.getElementById("phone-step").classList.add("hidden");
-        document.getElementById("otp-step").classList.remove("hidden");
-      } catch (err) {
-        errBox.textContent = err.message;
-        btn.disabled = false;
-        btn.textContent = "Send Real OTP";
-      }
-    });
+        const fullPhone = "+91" + digits;
 
-    document.getElementById("verify-btn").addEventListener("click", async () => {
-      const code = document.getElementById("otp-code").value.trim();
-      const errBox = document.getElementById("otp-error");
-      errBox.textContent = "";
+        try {
+          btn.disabled = true;
+          btn.textContent = "Sending...";
+          confirmationResult = await signInWithPhoneNumber(auth, fullPhone, window.recaptchaVerifier);
+          document.getElementById("target-phone").textContent = fullPhone;
+          document.getElementById("phone-step").classList.add("hidden");
+          document.getElementById("otp-step").classList.remove("hidden");
+        } catch (err) {
+          errBox.textContent = err.code ? `${err.code}: ${err.message}` : err.message;
+          btn.disabled = false;
+          btn.textContent = "Send Real OTP";
+        }
+      });
 
-      try {
-        const result = await confirmationResult.confirm(code);
-        document.getElementById("verified-user").textContent = result.user.phoneNumber;
-        document.getElementById("otp-step").classList.add("hidden");
-        document.getElementById("done-step").classList.remove("hidden");
-      } catch (err) {
-        errBox.textContent = "Wrong or expired code. Please try again.";
-      }
-    });
+      document.getElementById("verify-btn").addEventListener("click", async () => {
+        const code = document.getElementById("otp-code").value.trim();
+        const otpErr = document.getElementById("otp-error");
+        otpErr.textContent = "";
+
+        try {
+          const result = await confirmationResult.confirm(code);
+          document.getElementById("verified-user").textContent = result.user.phoneNumber;
+          document.getElementById("otp-step").classList.add("hidden");
+          document.getElementById("done-step").classList.remove("hidden");
+        } catch (err) {
+          otpErr.textContent = "Wrong or expired code. Please try again.";
+        }
+      });
+    } catch (initErr) {
+      errBox.textContent = "Init error: " + initErr.message;
+    }
   </script>
 </body>
 </html>
