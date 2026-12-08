@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time SMS OTP Login</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f3f4f6; margin: 0; }
+    .card { background: #fff; padding: 28px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    input { width: 100%; padding: 11px; margin: 8px 0 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    button { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    .hidden { display: none; }
+    .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; }
+    .success { color: #16a34a; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Step 1: Phone Number -->
+    <div id="phone-step">
+      <h2>Sign in with Phone</h2>
+      <p>Include your country code (e.g., +91 for India, +1 for US).</p>
+      <input type="tel" id="phone-number" placeholder="+919876543210" />
+      <div id="phone-error" class="msg"></div>
+      <div id="recaptcha-container"></div>
+      <button id="send-btn">Send Real OTP</button>
+    </div>
+
+    <!-- Step 2: Verify Code -->
+    <div id="otp-step" class="hidden">
+      <h2>Enter SMS Code</h2>
+      <p>Type the 6-digit code sent to <strong id="target-phone"></strong>.</p>
+      <input type="text" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
+      <div id="otp-error" class="msg"></div>
+      <button id="verify-btn">Verify OTP</button>
+    </div>
+
+    <!-- Step 3: Verified -->
+    <div id="done-step" class="hidden">
+      <h2>Verified!</h2>
+      <p class="success">Signed in as <span id="verified-user"></span></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
+
+    // 1. Replace with your own Firebase project config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_https://firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // 2. Invisible reCAPTCHA required by Firebase to prevent SMS spam
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+      size: "invisible"
+    });
+
+    let confirmationResult = null;
+
+    document.getElementById("send-btn").addEventListener("click", async () => {
+      const phone = document.getElementById("phone-number").value.trim();
+      const errBox = document.getElementById("phone-error");
+      const btn = document.getElementById("send-btn");
+      errBox.textContent = "";
+
+      if (!phone.startsWith("+")) {
+        errBox.textContent = "Enter phone number with country code (e.g. +91...).";
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+        confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+        document.getElementById("target-phone").textContent = phone;
+        document.getElementById("phone-step").classList.add("hidden");
+        document.getElementById("otp-step").classList.remove("hidden");
+      } catch (err) {
+        errBox.textContent = err.message;
+        btn.disabled = false;
+        btn.textContent = "Send Real OTP";
+      }
+    });
+
+    document.getElementById("verify-btn").addEventListener("click", async () => {
+      const code = document.getElementById("otp-code").value.trim();
+      const errBox = document.getElementById("otp-error");
+      errBox.textContent = "";
+
+      try {
+        const result = await confirmationResult.confirm(code);
+        document.getElementById("verified-user").textContent = result.user.phoneNumber;
+        document.getElementById("otp-step").classList.add("hidden");
+        document.getElementById("done-step").classList.remove("hidden");
+      } catch (err) {
+        errBox.textContent = "Wrong or expired code. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
