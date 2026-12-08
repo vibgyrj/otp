@@ -3,95 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phone OTP & Google Login</title>
+  <title>Phone, Email & Google Login</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f3f4f6; margin: 0; }
-    .card { background: #fff; padding: 28px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
-    h2 { margin: 0 0 8px; }
-    p { margin: 0 0 16px; color: #4b5563; font-size: 14px; }
-    .phone-row {
-      display: flex;
-      align-items: center;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .prefix {
-      background: #f3f4f6;
-      padding: 11px 14px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #111827;
-      border-right: 1px solid #d1d5db;
-      user-select: none;
-    }
-    .phone-row input {
-      border: none;
-      margin: 0;
-      padding: 11px 12px;
-      width: 100%;
-      font-size: 15px;
-      outline: none;
-    }
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f3f4f6; margin: 0; padding: 16px; }
+    .card { background: #fff; padding: 28px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 6px; }
+    p { margin: 0 0 16px; color: #4b5563; font-size: 14px; line-height: 1.4; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #f3f4f6; padding: 4px; border-radius: 8px; }
+    .tab-btn { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 6px; font-size: 13px; font-weight: 600; color: #4b5563; cursor: pointer; }
+    .tab-btn.active { background: #fff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .phone-row { display: flex; align-items: center; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .prefix { background: #f3f4f6; padding: 11px 14px; font-size: 15px; font-weight: 600; color: #111827; border-right: 1px solid #d1d5db; user-select: none; }
+    .phone-row input { border: none; margin: 0; padding: 11px 12px; width: 100%; font-size: 15px; outline: none; }
+    input.text-input { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; outline: none; }
+    input.otp-box { width: 100%; padding: 11px; margin: 8px 0 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 18px; letter-spacing: 4px; text-align: center; }
     #recaptcha-container { margin-bottom: 12px; }
-    input.otp-box {
-      width: 100%;
-      padding: 11px;
-      margin: 8px 0 16px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 18px;
-      letter-spacing: 4px;
-      text-align: center;
-    }
-    button { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    button:disabled { background: #93c5fd; cursor: not-allowed; }
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      margin: 18px 0;
-      color: #6b7280;
-      font-size: 13px;
-    }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      border-bottom: 1px solid #e5e7eb;
-    }
+    button.primary { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button.primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    .divider { display: flex; align-items: center; text-align: center; margin: 18px 0; color: #6b7280; font-size: 13px; }
+    .divider::before, .divider::after { content: ""; flex: 1; border-bottom: 1px solid #e5e7eb; }
     .divider span { padding: 0 10px; }
-    .google-btn {
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid #d1d5db;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
+    .google-btn { width: 100%; padding: 11px; background: #ffffff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .google-btn:hover { background: #f9fafb; }
-    .logout-btn { background: #4b5563; margin-top: 12px; }
+    /* .whatsapp-btn { width: 100%; padding: 11px; margin-top: 10px; background: #25D366; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; } */
+    .logout-btn { width: 100%; padding: 11px; background: #4b5563; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
     .hidden { display: none; }
     .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; word-break: break-word; font-weight: 500; }
+    .info { color: #2563eb; }
     .success { color: #16a34a; font-weight: 600; }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-auth-compat.js"></script>
 </head>
 <body>
 
   <div class="card">
-    <!-- Step 1: Phone (+91) or Google Sign-In -->
     <div id="login-step">
       <h2>Sign in</h2>
-      <p>Enter your 10-digit Indian mobile number or use Google.</p>
-      <div class="phone-row">
-        <span class="prefix">+91</span>
-        <input type="tel" id="phone-number" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+      <p>Verify free via Email Link, Google, or +91 Mobile OTP.</p>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-email" onclick="switchTab('email')">Free Email Link</button>
+        <button type="button" class="tab-btn" id="tab-phone" onclick="switchTab('phone')">+91 Mobile OTP</button>
       </div>
-      <div id="recaptcha-container"></div>
-      <div id="login-error" class="msg"></div>
-      <button type="button" id="send-btn" onclick="handleSendOTP()">Send SMS-OTP</button>
+
+      <div id="panel-email">
+        <input type="email" id="email-input" class="text-input" placeholder="you@example.com" />
+        <button type="button" class="primary" id="email-btn" onclick="handleSendEmailLink()">Send Verification & Welcome Link</button>
+      </div>
+
+      <div id="panel-phone" class="hidden">
+        <div class="phone-row">
+          <span class="prefix">+91</span>
+          <input type="tel" id="phone-number" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+        </div>
+        <div id="recaptcha-container"></div>
+        <button type="button" class="primary" id="send-btn" onclick="handleSendOTP()">Send SMS OTP</button>
+      </div>
+
+      <div id="login-error" class="msg" style="margin-top: 12px;"></div>
 
       <div class="divider"><span>OR</span></div>
 
@@ -104,21 +75,26 @@
         </svg>
         Continue with Google
       </button>
+
+      <!-- WHATSAPP OTP BUTTON (Uncomment when backend/WhatsApp API is ready)
+      <button type="button" class="whatsapp-btn" onclick="handleWhatsAppOTP()">
+        Send OTP via WhatsApp (+91)
+      </button>
+      -->
     </div>
 
-    <!-- Step 2: Verify SMS Code -->
     <div id="otp-step" class="hidden">
       <h2>Enter SMS Code</h2>
       <p>Type the 6-digit code sent to <strong id="target-phone"></strong>.</p>
       <input type="text" id="otp-code" class="otp-box" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
       <div id="otp-error" class="msg"></div>
-      <button type="button" id="verify-btn" onclick="handleVerifyOTP()">Verify OTP</button>
+      <button type="button" class="primary" id="verify-btn" onclick="handleVerifyOTP()">Verify OTP</button>
     </div>
 
-    <!-- Step 3: Verified -->
     <div id="done-step" class="hidden">
-      <h2>Verified!</h2>
-      <p class="success">Signed in as <span id="verified-user"></span></p>
+      <h2>Welcome!</h2>
+      <p class="success">Verified as <span id="verified-user"></span></p>
+      <p id="welcome-status" class="info" style="font-size: 13px;"></p>
       <button type="button" class="logout-btn" onclick="handleLogout()">Sign Out</button>
     </div>
   </div>
@@ -127,55 +103,107 @@
     const errBox = document.getElementById("login-error");
     const phoneInput = document.getElementById("phone-number");
     let confirmationResult = null;
+    let recaptchaRendered = false;
 
     phoneInput.addEventListener("input", () => {
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
     });
 
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error("Failed to load " + src));
-        document.head.appendChild(s);
-      });
-    }
+    function switchTab(tab) {
+      errBox.textContent = "";
+      errBox.className = "msg";
+      document.getElementById("tab-email").classList.toggle("active", tab === "email");
+      document.getElementById("tab-phone").classList.toggle("active", tab === "phone");
+      document.getElementById("panel-email").classList.toggle("hidden", tab !== "email");
+      document.getElementById("panel-phone").classList.toggle("hidden", tab !== "phone");
 
-    async function initFirebase() {
-      try {
-        const base = "https://gstatic.com" + "/firebasejs/11.0.1/";
-        await loadScript(base + "firebase-app-compat.js");
-        await loadScript(base + "firebase-auth-compat.js");
-
-        const firebaseConfig = {
-          apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
-          authDomain: "sts-git" + ".firebaseapp.com",
-          projectId: "sts-git",
-          storageBucket: "sts-git" + ".firebasestorage.app",
-          messagingSenderId: "786606023414",
-          appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
-          measurementId: "G-NM87CHN2LM"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-
-        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
-          size: "normal"
+      if (tab === "phone" && !recaptchaRendered && window.recaptchaVerifier) {
+        window.recaptchaVerifier.render().then((id) => {
+          window.recaptchaWidgetId = id;
+          recaptchaRendered = true;
         });
-        window.recaptchaWidgetId = await window.recaptchaVerifier.render();
-      } catch (initErr) {
-        errBox.textContent = "Startup Error: " + initErr.message;
       }
     }
 
-    initFirebase();
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
+      authDomain: "sts-git.firebaseapp.com",
+      projectId: "sts-git",
+      storageBucket: "sts-git.firebasestorage.app",
+      messagingSenderId: "786606023414",
+      appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
+      measurementId: "G-NM87CHN2LM"
+    };
 
-    // Option A: Phone OTP Login (+91)
+    try {
+      if (typeof firebase === "undefined") {
+        throw new Error("Firebase SDK failed to load from gstatic.com.");
+      }
+      firebase.initializeApp(firebaseConfig);
+
+      window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+        size: "normal"
+      });
+
+      if (firebase.auth().isSignInWithEmailLink(window.location.href)) {
+        let email = window.localStorage.getItem("emailForSignIn");
+        if (!email) {
+          email = window.prompt("Please confirm your email address to complete sign-in:");
+        }
+        if (email) {
+          firebase.auth().signInWithEmailLink(email, window.location.href)
+            .then((result) => {
+              window.localStorage.removeItem("emailForSignIn");
+              window.history.replaceState({}, document.title, window.location.pathname);
+              handlePostSignupWelcome(result, true);
+            })
+            .catch((err) => {
+              errBox.textContent = (err.code ? err.code + ": " : "") + err.message;
+            });
+        }
+      }
+    } catch (initErr) {
+      errBox.textContent = "Startup Error: " + initErr.message;
+    }
+
+    async function handleSendEmailLink() {
+      const email = document.getElementById("email-input").value.trim();
+      const btn = document.getElementById("email-btn");
+      errBox.textContent = "";
+      errBox.className = "msg";
+
+      if (!email || email.indexOf("@") === -1) {
+        errBox.textContent = "Please enter a valid email address.";
+        return;
+      }
+
+      const cleanUrl = window.location.origin + window.location.pathname;
+      const actionCodeSettings = {
+        url: cleanUrl,
+        handleCodeInApp: true
+      };
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Sending link...";
+        await firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings);
+        window.localStorage.setItem("emailForSignIn", email);
+        errBox.className = "msg info";
+        errBox.textContent = "Verification link sent to " + email + "! Check your inbox (and spam folder) and click the link to log in.";
+        btn.textContent = "Resend Link";
+        btn.disabled = false;
+      } catch (err) {
+        errBox.textContent = (err.code ? err.code + ": " : "") + err.message;
+        btn.disabled = false;
+        btn.textContent = "Send Verification & Welcome Link";
+      }
+    }
+
     async function handleSendOTP() {
       const digits = phoneInput.value.trim();
       const btn = document.getElementById("send-btn");
       errBox.textContent = "";
+      errBox.className = "msg";
 
       if (digits.length !== 10) {
         errBox.textContent = "Please enter a valid 10-digit mobile number.";
@@ -213,29 +241,70 @@
 
       try {
         const result = await confirmationResult.confirm(code);
-        showLoggedIn(result.user.phoneNumber);
+        await handlePostSignupWelcome(result, false);
       } catch (err) {
         otpErr.textContent = (err.code ? err.code + ": " : "") + err.message;
       }
     }
 
-    // Option B: Google Email Sign-In (Free, no billing required)
     async function handleGoogleLogin() {
       errBox.textContent = "";
+      errBox.className = "msg";
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         const result = await firebase.auth().signInWithPopup(provider);
-        showLoggedIn(result.user.email);
+        await handlePostSignupWelcome(result, false);
       } catch (err) {
         errBox.textContent = (err.code ? err.code + ": " : "") + err.message;
       }
     }
 
-    function showLoggedIn(identity) {
+    /* WHATSAPP OTP HANDLER (Uncomment when you connect your WhatsApp API endpoint)
+    async function handleWhatsAppOTP() {
+      const digits = phoneInput.value.trim();
+      errBox.textContent = "";
+      if (digits.length !== 10) {
+        errBox.textContent = "Enter a 10-digit +91 number first.";
+        return;
+      }
+      const fullPhone = "+91" + digits;
+      try {
+        const res = await fetch("https://YOUR_BACKEND_URL/send-whatsapp-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: fullPhone })
+        });
+        if (!res.ok) throw new Error("Failed to send WhatsApp OTP");
+        document.getElementById("target-phone").textContent = fullPhone + " (WhatsApp)";
+        document.getElementById("login-step").classList.add("hidden");
+        document.getElementById("otp-step").classList.remove("hidden");
+      } catch (err) {
+        errBox.textContent = "WhatsApp Error: " + err.message;
+      }
+    }
+    */
+
+    async function handlePostSignupWelcome(result, viaEmailLink) {
+      const user = result.user;
+      const isNewUser = result.additionalUserInfo && result.additionalUserInfo.isNewUser;
+      const identity = user.email || user.phoneNumber;
+
       document.getElementById("verified-user").textContent = identity;
       document.getElementById("login-step").classList.add("hidden");
       document.getElementById("otp-step").classList.add("hidden");
       document.getElementById("done-step").classList.remove("hidden");
+
+      const statusEl = document.getElementById("welcome-status");
+
+      if (isNewUser && user.email) {
+        if (viaEmailLink) {
+          statusEl.textContent = "Account created! Your welcome/verification email was sent to " + user.email + ".";
+        } else {
+          statusEl.textContent = "Welcome aboard! New account registered for " + user.email + ".";
+        }
+      } else {
+        statusEl.textContent = "Welcome back!";
+      }
     }
 
     async function handleLogout() {
