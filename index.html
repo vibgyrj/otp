@@ -22,7 +22,7 @@
     <!-- Step 1: Phone Number -->
     <div id="phone-step">
       <h2>Sign in with Phone</h2>
-      <p>Include your country code (e.g., +91 for India, +1 for US).</p>
+      <p>Include your country code (e.g., +91 for India).</p>
       <input type="tel" id="phone-number" placeholder="+919876543210" />
       <div id="phone-error" class="msg"></div>
       <div id="recaptcha-container"></div>
@@ -46,21 +46,23 @@
   </div>
 
   <script type="module">
+    // Use browser module URLs since there is no npm/bundler
     import { initializeApp } from "https://gstatic.com";
     import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://gstatic.com";
 
-    // 1. Replace with your own Firebase project config
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_https://firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
+      authDomain: "sts-git.firebaseapp.com",
+      projectId: "sts-git",
+      storageBucket: "sts-git.firebasestorage.app",
+      messagingSenderId: "786606023414",
+      appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
+      measurementId: "G-NM87CHN2LM"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
-    // 2. Invisible reCAPTCHA required by Firebase to prevent SMS spam
     window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
       size: "invisible"
     });
