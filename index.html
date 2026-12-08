@@ -52,9 +52,6 @@
     .msg { font-size: 13px; margin-bottom: 12px; color: #dc2626; word-break: break-word; font-weight: 500; }
     .success { color: #16a34a; font-weight: 600; }
   </style>
-  <!-- Full Firebase Compat SDK URLs -->
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
 </head>
 <body>
 
@@ -94,31 +91,45 @@
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
     });
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
-      authDomain: "https://firebaseapp.com",
-      projectId: "sts-git",
-      storageBucket: "sts-git.firebasestorage.app",
-      messagingSenderId: "786606023414",
-      appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
-      measurementId: "G-NM87CHN2LM"
-    };
-
-    try {
-      if (typeof firebase === "undefined") {
-        throw new Error("Firebase SDK failed to load. Check network or ad-blocker.");
-      }
-      firebase.initializeApp(firebaseConfig);
-
-      window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
-        size: "normal"
+    // Helper to load external scripts cleanly without URL truncation
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Failed to load " + src));
+        document.head.appendChild(s);
       });
-      window.recaptchaVerifier.render().then((widgetId) => {
-        window.recaptchaWidgetId = widgetId;
-      });
-    } catch (initErr) {
-      errBox.textContent = "Startup Error: " + initErr.message;
     }
+
+    async function initFirebase() {
+      try {
+        const base = "https://gstatic.com" + "/firebasejs/11.0.1/";
+        await loadScript(base + "firebase-app-compat.js");
+        await loadScript(base + "firebase-auth-compat.js");
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyAPGu3340OizGr1X3q9hO85K6Hb3ZhQcSo",
+          authDomain: "sts-git" + ".firebaseapp.com",
+          projectId: "sts-git",
+          storageBucket: "sts-git" + ".firebasestorage.app",
+          messagingSenderId: "786606023414",
+          appId: "1:786606023414:web:fd2f489d9a31da02a942d7",
+          measurementId: "G-NM87CHN2LM"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+          size: "normal"
+        });
+        window.recaptchaWidgetId = await window.recaptchaVerifier.render();
+      } catch (initErr) {
+        errBox.textContent = "Startup Error: " + initErr.message;
+      }
+    }
+
+    initFirebase();
 
     async function handleSendOTP() {
       const digits = phoneInput.value.trim();
